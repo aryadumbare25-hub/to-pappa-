@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dear Pappa ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8F3;
+    --cream-deep:#FCEFE6;
+    --pink:#FFD9E4;
+    --pink-strong:#FF8FAB;
+    --pink-deepest:#E8567A;
+    --brown:#5B3A29;
+    --brown-soft:#8A6656;
+    --gold:#F4C95D;
+    --shadow: 0 12px 30px rgba(232,86,122,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    background-image:
+      radial-gradient(circle at 8% 12%, rgba(255,143,171,0.10), transparent 40%),
+      radial-gradient(circle at 92% 85%, rgba(244,201,93,0.14), transparent 45%);
+    font-family:'Poppins',sans-serif;
+    color:var(--brown);
+    overflow-x:hidden;
+    min-height:100vh;
+    position:relative;
+  }
+  .script{font-family:'Caveat',cursive;}
+
+  /* ---------- Ambient floating layer ---------- */
+  #ambient{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;}
+  .floatie{position:absolute;bottom:-10%;font-size:1.6rem;opacity:0.55;animation:rise linear infinite;}
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0;}
+    10%{opacity:0.55;}
+    90%{opacity:0.5;}
+    100%{transform:translateY(-115vh) translateX(20px) rotate(25deg);opacity:0;}
+  }
+
+  /* ---------- App shell ---------- */
+  #app{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+
+  /* progress dots */
+  #progress{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:20;}
+  #progress .dot{width:8px;height:8px;border-radius:50%;background:rgba(139,102,86,0.25);transition:all .35s ease;}
+  #progress .dot.active{background:var(--pink-deepest);width:22px;border-radius:6px;}
+  #progress{display:none;}
+  #progress.show{display:flex;}
+
+  /* ---------- Envelope landing ---------- */
+  #landing{display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;}
+  .envelope-wrap{width:min(320px, 78vw);cursor:pointer;position:relative;}
+  .envelope{
+    position:relative;width:100%;padding-top:64%;
+    filter:drop-shadow(var(--shadow));
+  }
+  .env-body{position:absolute;inset:0;background:linear-gradient(180deg,#FFFFFF,var(--pink));border-radius:10px;overflow:hidden;border:1.5px solid rgba(232,86,122,0.25);}
+  .env-flap{
+    position:absolute;top:0;left:0;right:0;height:60%;
+    background:linear-gradient(135deg,var(--pink-strong),var(--pink-deepest));
+    clip-path:polygon(0 0,100% 0,50% 90%);
+    transform-origin:top center;
+    transition:transform 0.9s cubic-bezier(.6,-0.28,.4,1.4);
+    z-index:3;
+  }
+  .envelope-wrap.open .env-flap{transform:rotateX(180deg);}
+  .env-shadow-fold{
+    position:absolute;left:0;right:0;bottom:0;height:55%;
+    background:linear-gradient(150deg,transparent 49%, rgba(0,0,0,0.05) 50%),
+               linear-gradient(210deg,transparent 49%, rgba(0,0,0,0.05) 50%);
+    z-index:2;
+  }
+  .seal{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:52px;height:52px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FF6B92, var(--pink-deepest));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;z-index:4;box-shadow:0 4px 10px rgba(0,0,0,0.15);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .envelope-wrap.open .seal{opacity:0;transform:translate(-50%,-50%) scale(0.4);}
+  .letter-peek{
+    position:absolute;left:8%;right:8%;bottom:4%;top:18%;
+    background:var(--cream);border-radius:6px 6px 2px 2px;
+    box-shadow:0 -4px 12px rgba(0,0,0,0.06);
+    z-index:1;transition:transform 0.8s ease 0.3s;
+    display:flex;align-items:flex-start;justify-content:center;padding-top:14px;
+  }
+  .envelope-wrap.open .letter-peek{transform:translateY(-38%);}
+  .letter-peek span{font-family:'Caveat',cursive;font-size:1rem;color:var(--brown-soft);}
+
+  #landing h1{font-family:'Caveat',cursive;font-size:clamp(2.6rem,9vw,4.2rem);color:var(--pink-deepest);margin:0;line-height:1;}
+  #landing .sub{font-size:0.95rem;color:var(--brown-soft);margin-top:-10px;}
+  .prompt-text{font-family:'Caveat',cursive;font-size:1.5rem;color:var(--brown);margin-top:6px;}
+  .hint{font-size:0.78rem;color:var(--brown-soft);opacity:0.8;}
+
+  .btn{
+    font-family:'Poppins',sans-serif;font-weight:600;font-size:0.95rem;
+    background:linear-gradient(135deg,var(--pink-strong),var(--pink-deepest));
+    color:#fff;border:none;padding:14px 30px;border-radius:40px;
+    cursor:pointer;box-shadow:var(--shadow);transition:transform .2s ease, box-shadow .2s ease;
+    letter-spacing:0.2px;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(232,86,122,0.22);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:transparent;color:var(--pink-deepest);border:1.5px solid var(--pink-strong);box-shadow:none;}
+
+  /* ---------- Slides ---------- */
+  #slideshow{display:none;width:100%;max-width:620px;min-height:78vh;flex-direction:column;justify-content:center;position:relative;}
+  #slideshow.show{display:flex;}
+  .slide{display:none;flex-direction:column;align-items:center;text-align:center;gap:16px;animation:fadeUp .7s ease both;}
+  .slide.active{display:flex;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+  .eyebrow{font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--pink-deepest);font-weight:600;opacity:0.8;}
+  .slide h2{font-family:'Caveat',cursive;font-size:clamp(2.1rem,6vw,3rem);margin:0 0 4px;color:var(--brown);position:relative;display:inline-block;}
+  .slide h2 .underline{
+    position:absolute;left:0;bottom:-4px;height:6px;width:0%;
+    background:var(--gold);border-radius:3px;opacity:0.65;
+    animation:draw 1s ease forwards .5s;
+  }
+  @keyframes draw{to{width:100%;}}
+  .slide p{font-size:0.96rem;line-height:1.65;color:var(--brown-soft);max-width:480px;margin:0;}
+  .slide .em{color:var(--pink-deepest);font-weight:600;}
+
+  .doodle-row{font-size:1.6rem;display:flex;gap:14px;justify-content:center;margin:6px 0;}
+  .doodle-row span{display:inline-block;animation:bounce 2.4s ease-in-out infinite;}
+  .doodle-row span:nth-child(2){animation-delay:0.15s;}
+  .doodle-row span:nth-child(3){animation-delay:0.3s;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+  .list-card{
+    background:#fff;border-radius:16px;padding:16px 22px;box-shadow:var(--shadow);
+    text-align:left;max-width:340px;width:100%;
+  }
+  .list-card .row{display:flex;justify-content:space-between;padding:6px 0;font-size:0.9rem;border-bottom:1px dashed rgba(139,102,86,0.2);}
+  .list-card .row:last-child{border-bottom:none;}
+  .list-card .row b{color:var(--pink-deepest);}
+
+  /* stylized receipt (slide 1) */
+  .receipt{
+    background:#fffdf9;border:1px solid rgba(139,102,86,0.15);
+    border-radius:4px;padding:14px 18px;font-family:'Poppins',sans-serif;
+    font-size:0.72rem;color:var(--brown-soft);max-width:260px;width:100%;
+    box-shadow:var(--shadow);position:relative;transform:rotate(-2deg);
+  }
+  .receipt::before{content:"";position:absolute;top:-6px;left:0;right:0;height:12px;
+    background:linear-gradient(45deg,transparent 33%,#fffdf9 0),linear-gradient(-45deg,transparent 33%,#fffdf9 0);
+    background-size:10px 12px;}
+  .receipt .r-title{font-weight:700;color:var(--brown);text-align:center;letter-spacing:1px;font-size:0.75rem;margin-bottom:6px;}
+  .receipt .r-row{display:flex;justify-content:space-between;margin:2px 0;}
+  .receipt .r-total{border-top:1px dashed rgba(139,102,86,0.35);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;font-weight:700;color:var(--pink-deepest);}
+  .receipt-caption{font-size:0.78rem;color:var(--brown-soft);font-style:italic;max-width:280px;}
+
+  .calc{font-family:'Poppins',sans-serif;font-weight:600;font-size:1.3rem;color:var(--pink-deepest);display:flex;align-items:center;gap:10px;}
+  .calc .arrow{color:var(--brown-soft);font-size:1rem;}
+
+  .promise-badge{
+    display:flex;align-items:center;gap:10px;background:#fff;padding:10px 18px;
+    border-radius:40px;box-shadow:var(--shadow);font-size:0.85rem;color:var(--brown);
+  }
+  .promise-badge .check{color:#4CAF50;font-weight:700;}
+
+  .budget-box{
+    background:#fff;border-radius:18px;padding:20px 24px;box-shadow:var(--shadow);
+    max-width:340px;width:100%;
+  }
+  .budget-box label{display:block;font-size:0.78rem;font-weight:600;color:var(--brown-soft);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;}
+  .budget-input-row{
+    display:flex;align-items:center;gap:6px;background:var(--cream-deep);
+    border:1.5px solid rgba(232,86,122,0.2);border-radius:12px;padding:8px 14px;
+  }
+  .budget-input-row .rupee{font-weight:700;color:var(--pink-deepest);font-size:1.1rem;}
+  .budget-input-row input{
+    border:none;background:transparent;outline:none;font-family:'Poppins',sans-serif;
+    font-size:1.1rem;font-weight:600;color:var(--brown);width:100%;
+  }
+  .budget-input-row input::placeholder{color:rgba(139,102,86,0.45);font-weight:400;font-size:0.9rem;}
+  .budget-split{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
+  .split-item{display:flex;justify-content:space-between;font-size:0.85rem;color:var(--brown-soft);}
+  .split-item b{color:var(--pink-deepest);font-size:0.95rem;}
+  .budget-note{font-size:0.72rem;color:var(--brown-soft);opacity:0.75;margin-top:12px;text-align:left;font-style:italic;}
+
+  .cards-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+  .place-card{
+    background:#fff;border-radius:18px;padding:20px 22px;width:170px;
+    box-shadow:var(--shadow);cursor:pointer;transition:transform .35s ease, box-shadow .35s ease;
+    border:2px solid transparent;
+  }
+  .place-card:hover{transform:rotate(-2deg) translateY(-4px);box-shadow:0 18px 30px rgba(232,86,122,0.2);}
+  .place-card.picked{border-color:var(--pink-deepest);}
+  .place-card .icon{font-size:2rem;margin-bottom:6px;}
+  .place-card .name{font-weight:600;font-size:0.95rem;color:var(--brown);}
+  .place-card .tag{font-size:0.72rem;color:var(--brown-soft);margin-top:2px;}
+
+  .pinky{font-size:2rem;}
+
+  /* nav */
+  .nav-row{display:flex;gap:14px;margin-top:18px;align-items:center;}
+  .nav-arrow{
+    width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow);
+    border:none;cursor:pointer;font-size:1.1rem;color:var(--pink-deepest);
+    display:flex;align-items:center;justify-content:center;transition:transform .2s ease;
+  }
+  .nav-arrow:hover{transform:scale(1.08);}
+  .nav-arrow:disabled{opacity:0.3;cursor:default;}
+  .nav-arrow:disabled:hover{transform:none;}
+
+  /* ---------- Final page ---------- */
+  #finalPage{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;}
+  .big-heart{font-size:3.4rem;animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+  .signature{font-family:'Caveat',cursive;font-size:1.6rem;color:var(--pink-deepest);margin-top:-6px;}
+
+  #thankyou{display:none;flex-direction:column;align-items:center;gap:10px;}
+  #thankyou.show{display:flex;}
+  #thankyou h1{font-family:'Caveat',cursive;font-size:clamp(2.4rem,8vw,3.6rem);color:var(--pink-deepest);}
+
+  /* confetti canvas */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50;}
+
+  @media (max-width:480px){
+    .cards-row{gap:12px;}
+    .place-card{width:44%;padding:16px 14px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .floatie, .big-heart, .doodle-row span, .seal, .env-flap, .letter-peek{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="ambient"></div>
+<canvas id="confetti"></canvas>
+
+<div id="progress"></div>
+
+<div id="app">
+
+  <!-- LANDING / ENVELOPE -->
+  <div id="landing">
+    <div class="envelope-wrap" id="envelopeWrap">
+      <div class="envelope">
+        <div class="env-body">
+          <div class="letter-peek"><span>Open me...</span></div>
+          <div class="env-shadow-fold"></div>
+          <div class="env-flap"></div>
+          <div class="seal">💌</div>
+        </div>
+      </div>
+    </div>
+    <p class="prompt-text">Pappa... before saying no, just give me 2 minutes 🥺❤️</p>
+    <button class="btn" id="openLetterBtn">👉 Open Letter</button>
+    <p class="hint">tap the envelope, or the button</p>
+  </div>
+
+  <!-- SLIDESHOW -->
+  <div id="slideshow">
+
+    <!-- Slide 1 -->
+    <div class="slide" data-index="1">
+      <span class="eyebrow">Just hear me out</span>
+      <h2>Just hear me out...<span class="underline"></span></h2>
+      <div class="doodle-row"><span>🍟</span><span>🍔</span><span>🌃</span></div>
+      <p>I know... you might think I'm being selfish. But just think about it once. During my Allen years, every birthday meant a McDonald's party, a night outing, a little celebration — usually costing <span class="em">₹5,000 or even more.</span></p>
+      <p>Then last year... you already know what happened on my birthday. So instead of celebrating properly, I gave my friends a party a week later, and we went to Asia Kitchen on my actual birthday. Movie, food, dessert — again, around <span class="em">₹5,000–6,000.</span></p>
+
+      <div class="receipt">
+        <div class="r-title">✦ EXHIBIT A ✦</div>
+        <div class="r-row"><span>Veg Maharaja Mac</span><span>—</span></div>
+        <div class="r-row"><span>Large Fries</span><span>—</span></div>
+        <div class="r-row"><span>Iced Coffee Large</span><span>—</span></div>
+        <div class="r-row"><span>+ the usual suspects</span><span>—</span></div>
+        <div class="r-total"><span>Total</span><span>₹2,704.98</span></div>
+      </div>
+      <p class="receipt-caption">See... birthdays have usually ended up costing around this much anyway 😅</p>
+
+      <div class="calc">
+        <span>₹5,000</span><span class="arrow">➜</span><span>₹6,000</span><span class="arrow">➜</span><span>💸</span>
+      </div>
+      <p style="font-family:'Caveat',cursive;font-size:1.3rem;color:var(--brown);">So technically... we've already spent this much, almost every year.</p>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide" data-index="2">
+      <span class="eyebrow">This year</span>
+      <h2>This year...<span class="underline"></span></h2>
+      <div class="doodle-row"><span>👨</span><span>👩</span><span>👵</span><span>👴</span></div>
+      <p>I don't want an expensive birthday gift. No phone. No watch. No expensive shopping. 🥹❤️</p>
+      <p class="em" style="font-family:'Caveat',cursive;font-size:1.6rem;">The only thing I genuinely want is one proper birthday party with my friends.</p>
+      <p>Just once. One birthday where I can celebrate happily with everyone.</p>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide" data-index="3">
+      <span class="eyebrow">I promise</span>
+      <h2>I promise...<span class="underline"></span></h2>
+      <div class="doodle-row"><span>👗</span><span>🛍️</span><span>✔️</span></div>
+      <div class="promise-badge"><span class="check">✔</span> Already bought almost all the clothes I'll need this year</div>
+      <p>So after my birthday, I promise I'll reduce my expenses as much as possible.</p>
+      <div class="list-card">
+        <div class="row"><span>No unnecessary shopping</span><b>✔</b></div>
+        <div class="row"><span>No random outings</span><b>✔</b></div>
+        <div class="row"><span>No extra expenses</span><b>✔</b></div>
+        <div class="row"><span>I'll only spend money for 🎓 College</span><b>✔</b></div>
+      </div>
+      <p style="font-family:'Caveat',cursive;font-size:1.6rem;">That's my promise. <span class="pinky">🤞</span></p>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide" data-index="4">
+      <span class="eyebrow">Now I need your help</span>
+      <h2>Now I need your help...<span class="underline"></span></h2>
+      <p>Please give me a budget for my birthday party, and help me choose the place 🥁</p>
+      <p style="font-family:'Caveat',cursive;font-size:1.5rem;color:var(--pink-deepest);">Also... I'll chip in half of it from my own pocket money. You'd only need to give a little extra 🫶</p>
+
+      <div class="budget-box">
+        <label for="budgetInput">Pappa's budget for the party</label>
+        <div class="budget-input-row">
+          <span class="rupee">₹</span>
+          <input type="number" id="budgetInput" placeholder="type an amount..." min="0" step="100">
+        </div>
+        <div class="budget-split" id="budgetSplit">
+          <div class="split-item"><span>🐷 My pocket money (half)</span><b id="myShare">₹0</b></div>
+          <div class="split-item"><span>❤️ Pappa's share</span><b id="pappaShare">₹0</b></div>
+        </div>
+        <p class="budget-note">no pressure to fill this in now — just wanted to make it easy if you already have a number in mind 🥹</p>
+      </div>
+
+      <div class="cards-row" id="cardsRow">
+        <div class="place-card" data-place="Terttia">
+          <div class="icon">🍝</div>
+          <div class="name">Terttia (Tressa)</div>
+          <div class="tag">Option 1</div>
+        </div>
+        <div class="place-card" data-place="Asia Kitchen">
+          <div class="icon">🍜</div>
+          <div class="name">Asia Kitchen</div>
+          <div class="tag">Option 2</div>
+        </div>
+      </div>
+      <p class="script" style="font-size:1.6rem;margin-top:10px;">I promiseeeee Pappa... after this birthday, I won't ask for restaurant outings anymore. I swear. <span class="pinky">🤞</span></p>
+    </div>
+
+    <!-- Slide 5 - vulnerable moment -->
+    <div class="slide" data-index="5">
+      <div class="doodle-row"><span>🥺</span><span>💭</span><span>🌷</span></div>
+      <p class="script" style="font-size:2rem;color:var(--brown);">I know I'm not a good daughter...</p>
+      <p class="script" style="font-size:1.6rem;color:var(--pink-deepest);">but I try my best to be one tho' 🥹</p>
+      <p>I mess up, I get moody, I ask for things I probably shouldn't.And I am so sorry for that.</p>
+    </div>
+
+    <!-- Slide 6 - final ask -->
+    <div class="slide" data-index="6">
+      <div class="big-heart">❤️</div>
+      <p class="script" style="font-size:1.7rem;">Thank you for always doing everything for me.</p>
+      <p>I know every rupee you spend comes after working so hard. That's why I don't take it for granted.</p>
+      <p class="script" style="font-size:1.8rem;color:var(--pink-deepest);">❤️ Love, your annoying daughter 🥹</p>
+    </div>
+
+    <div class="nav-row" id="navRow">
+      <button class="nav-arrow" id="prevBtn">←</button>
+      <button class="nav-arrow" id="nextBtn">→</button>
+    </div>
+  </div>
+
+
+
+
+
+<script>
+/* ---------------- Ambient floaties ---------------- */
+const ambient = document.getElementById('ambient');
+const emojiSet = ['💖','🎈','✨','🌸'];
+for(let i=0;i<16;i++){
+  const el = document.createElement('div');
+  el.className='floatie';
+  el.textContent = emojiSet[i % emojiSet.length];
+  el.style.left = Math.random()*100+'%';
+  el.style.fontSize = (1 + Math.random()*1.3)+'rem';
+  el.style.animationDuration = (10 + Math.random()*10)+'s';
+  el.style.animationDelay = (Math.random()*10)+'s';
+  ambient.appendChild(el);
+}
+
+/* ---------------- Envelope open ---------------- */
+const envelopeWrap = document.getElementById('envelopeWrap');
+const openLetterBtn = document.getElementById('openLetterBtn');
+const landing = document.getElementById('landing');
+const slideshow = document.getElementById('slideshow');
+const progress = document.getElementById('progress');
+
+function openLetter(){
+  envelopeWrap.classList.add('open');
+  setTimeout(()=>{
+    landing.style.display='none';
+    slideshow.classList.add('show');
+    progress.classList.add('show');
+    showSlide(1);
+  }, 750);
+}
+envelopeWrap.addEventListener('click', openLetter);
+openLetterBtn.addEventListener('click', openLetter);
+
+/* ---------------- Slideshow logic ---------------- */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+let current = 1;
+
+slides.forEach((s,i)=>{
+  const dot = document.createElement('div');
+  dot.className='dot';
+  dot.addEventListener('click', ()=>showSlide(i+1));
+  progress.appendChild(dot);
+});
+const dots = Array.from(progress.children);
+
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+function showSlide(n){
+  current = n;
+  slides.forEach(s=>s.classList.remove('active'));
+  const target = slides.find(s=>+s.dataset.index===n);
+  if(target) target.classList.add('active');
+  dots.forEach((d,i)=>d.classList.toggle('active', i===n-1));
+  prevBtn.disabled = n===1;
+  nextBtn.style.visibility = n===total ? 'hidden' : 'visible';
+}
+
+prevBtn.addEventListener('click', ()=>{ if(current>1) showSlide(current-1); });
+nextBtn.addEventListener('click', ()=>{ if(current<total) showSlide(current+1); });
+
+document.addEventListener('keydown', (e)=>{
+  if(!slideshow.classList.contains('show')) return;
+  if(e.key==='ArrowRight' && current<total) showSlide(current+1);
+  if(e.key==='ArrowLeft' && current>1) showSlide(current-1);
+});
+
+/* swipe support */
+let touchStartX=0;
+slideshow.addEventListener('touchstart', e=>{touchStartX=e.touches[0].clientX;});
+slideshow.addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(dx<-40 && current<total) showSlide(current+1);
+  if(dx>40 && current>1) showSlide(current-1);
+});
+
+/* ---------------- Manual budget input ---------------- */
+const budgetInput = document.getElementById('budgetInput');
+const myShare = document.getElementById('myShare');
+const pappaShare = document.getElementById('pappaShare');
+
+function formatRupee(n){
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+
+if(budgetInput){
+  budgetInput.addEventListener('input', ()=>{
+    const val = parseFloat(budgetInput.value) || 0;
+    const half = val/2;
+    myShare.textContent = formatRupee(half);
+    pappaShare.textContent = formatRupee(half);
+  });
+}
+
+/* ---------------- Restaurant picker ---------------- */
+document.querySelectorAll('.place-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    document.querySelectorAll('.place-card').forEach(c=>c.classList.remove('picked'));
+    card.classList.add('picked');
+  });
+});
+
+/* ---------------- Approve + confetti ---------------- */
+const approveBtn = document.getElementById('approveBtn');
+const thankyou = document.getElementById('thankyou');
+const replayBtn = document.getElementById('replayBtn');
+
+if(approveBtn){
+  approveBtn.addEventListener('click', ()=>{
+    fireConfetti();
+    setTimeout(()=>{
+      slideshow.classList.remove('show');
+      progress.classList.remove('show');
+      thankyou.classList.add('show');
+    }, 900);
+  });
+}
+
+replayBtn.addEventListener('click', ()=>{
+  thankyou.classList.remove('show');
+  landing.style.display='flex';
+  envelopeWrap.classList.remove('open');
+  document.querySelectorAll('.place-card').forEach(c=>c.classList.remove('picked'));
+});
+
+/* ---------------- Confetti (lightweight canvas) ---------------- */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const colors = ['#FF8FAB','#F4C95D','#FFD9E4','#E8567A','#FFFFFF'];
+let particles = [];
+
+function fireConfetti(){
+  particles = [];
+  const count = 160;
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: canvas.width/2 + (Math.random()-0.5)*120,
+      y: canvas.height*0.35,
+      vx: (Math.random()-0.5)*10,
+      vy: Math.random()*-9 - 3,
+      size: 5 + Math.random()*6,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*Math.PI*2,
+      vrot: (Math.random()-0.5)*0.3,
+      shape: Math.random()>0.5 ? 'rect':'circle'
+    });
+  }
+  requestAnimationFrame(animateConfetti);
+}
+
+function animateConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let alive=false;
+  particles.forEach(p=>{
+    p.vy += 0.22;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vrot;
+    if(p.y < canvas.height+20) alive=true;
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle=p.color;
+    if(p.shape==='rect'){
+      ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    } else {
+      ctx.beginPath();
+      ctx.arc(0,0,p.size/2,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+  if(alive) requestAnimationFrame(animateConfetti);
+  else ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+</script>
+
+</body>
+</html>
